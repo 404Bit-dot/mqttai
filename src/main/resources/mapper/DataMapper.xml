@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mqttai.mapper.DataMapper">
+
+    <resultMap id="DataRecordMap" type="com.mqttai.model.DataRecord">
+        <id property="id" column="id"/>
+        <result property="sourceId" column="source_id"/>
+        <result property="dataType" column="data_type"/>
+        <result property="value" column="value"/>
+        <result property="unit" column="unit"/>
+        <result property="tags" column="tags"/>
+        <result property="rawData" column="raw_data"/>
+        <result property="timestamp" column="timestamp"/>
+        <result property="createdAt" column="created_at"/>
+    </resultMap>
+
+    <!-- 根据数据类型和时间范围查询 -->
+    <select id="findByDataTypeAndTimestampBetween" resultMap="DataRecordMap">
+        SELECT * FROM data_records
+        WHERE data_type = #{dataType}
+          AND `timestamp` BETWEEN #{start} AND #{end}
+        ORDER BY `timestamp` DESC
+    </select>
+
+    <!-- 查询最新 N 条记录 -->
+    <select id="findLatestRecords" resultMap="DataRecordMap">
+        SELECT * FROM data_records
+        ORDER BY `timestamp` DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 按来源查询最新记录 -->
+    <select id="findLatestBySourceId" resultMap="DataRecordMap">
+        SELECT * FROM data_records
+        WHERE source_id = #{sourceId}
+        ORDER BY `timestamp` DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 获取统计数据 -->
+    <select id="getStatisticsByDataTypeAndTimeRange" resultType="java.util.Map">
+        SELECT AVG(value)   AS avgVal,
+               MAX(value)   AS maxVal,
+               MIN(value)   AS minVal,
+               COUNT(*)     AS total
+        FROM data_records
+        WHERE data_type = #{dataType}
+          AND `timestamp` BETWEEN #{start} AND #{end}
+    </select>
+
+    <!-- 获取所有数据类型 -->
+    <select id="findAllDataTypes" resultType="java.lang.String">
+        SELECT DISTINCT data_type FROM data_records
+    </select>
+
+    <!-- 获取所有数据来源 -->
+    <select id="findAllSourceIds" resultType="java.lang.String">
+        SELECT DISTINCT source_id FROM data_records
+    </select>
+
+</mapper>
